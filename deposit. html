@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>EGBT - إيداع</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }
+body { background:#0a0a12; color:white; padding:14px; } .box { max-width:400px; margin:auto; }
+.back { color:#ffcc00; text-decoration:none; font-weight:bold; }
+.methods { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.m { background:#181a2e; border:2px solid #262a4a; border-radius:16px; padding:16px; text-align:center; font-weight:bold; }
+.m.active { border-color:#ffcc00; }
+.numbox { background:#181a2e; border:1px dashed #ffcc00; border-radius:16px; padding:16px; text-align:center; }
+.numbox b { display:block; font-size:22px; color:#ffcc00; }
+label { font-size:13px; color:#9aa0b5; display:block; margin:12px 0 6px; }
+input { width:100%; background:#181a2e; border:1px solid #262a4a; color:white; padding:13px; border-radius:12px; }
+.btn { width:100%; background:#ffcc00; border:none; padding:15px; border-radius:14px; font-weight:900; margin-top:16px; }
+</style>
+</head>
+<body>
+<div class="box">
+<a href="games.html" class="back">⬅ رجوع للألعاب</a>
+<h2 style="text-align:center; margin:14px 0;">💰 إيداع</h2>
+<div class="methods">
+<div class="m active" onclick="changeMethod(this,'فودافون كاش')">فودافون كاش</div>
+<div class="m" onclick="changeMethod(this,'أورانج كاش')">أورانج كاش</div>
+<div class="m" onclick="changeMethod(this,'اتصالات كاش')">اتصالات كاش</div>
+<div class="m" onclick="changeMethod(this,'انستا باي')">انستا باي</div>
+</div>
+<div class="numbox"><small>حول على الرقم ده - <span id="methodName">فودافون كاش</span></small><b id="adminNumber">...</b></div>
+<label>الرقم اللي حولت منه</label><input id="fromNum" placeholder="01xxxxxxxxx">
+<label>المبلغ</label><input id="amount" type="number" placeholder="مثال: 100">
+<label>صورة التحويل - لينك الصورة</label><input id="img" placeholder="حط لينك الصورة هنا">
+<button class="btn" onclick="sendDeposit()">تأكيد الإيداع</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase.js"></script>
+<script>
+let selected='فودافون كاش'; let adminNumbers={};
+db.collection('settings').doc('numbers').onSnapshot(d=>{ if(d.exists){ adminNumbers=d.data(); document.getElementById('adminNumber').innerText=adminNumbers['فودافون كاش']||'لسه الأدمن محطش رقم'; } });
+function changeMethod(el,n){ document.querySelectorAll('.m').forEach(m=>m.classList.remove('active')); el.classList.add('active'); selected=n; document.getElementById('methodName').innerText=n; document.getElementById('adminNumber').innerText=adminNumbers[n]||'لسه الأدمن محطش رقم'; }
+async function sendDeposit(){
+  let myId=localStorage.getItem('myId');
+  await db.collection('deposits').add({userId:myId,method:selected,fromNumber:document.getElementById('fromNum').value,amount:Number(document.getElementById('amount').value),image:document.getElementById('img').value,status:'pending',time:Date.now()});
+  alert('تم إرسال طلبك، جاري المراجعة');
+  location.href='games.html';
+}
+</script>
+</body>
+</html>
