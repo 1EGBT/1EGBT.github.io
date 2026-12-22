@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1 EGBT - الأدمن</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }
+body { background:#0a0a12; color:white; padding:14px; }
+.box { max-width:420px; margin:auto; }
+h2 { text-align:center; margin:10px 0 16px; }
+.card { background:#151522; border:1px solid #262a4a; border-radius:18px; padding:16px; margin-bottom:12px; }
+.card h3 { font-size:16px; margin-bottom:10px; }
+label { font-size:12px; color:#9aa0b5; display:block; margin:10px 0 5px; }
+input, textarea { width:100%; background:#0f0f1a; border:1px solid #262a4a; color:white; padding:12px; border-radius:12px; outline:none; }
+.row { display:flex; gap:8px; } .row input { flex:1; }
+.btn { width:100%; background:#ffcc00; border:none; padding:13px; border-radius:12px; font-weight:900; margin-top:12px; }
+.acc { background:#25D366; color:white; border:none; padding:9px 14px; border-radius:10px; font-weight:bold; }
+.rej { background:#ff4444; color:white; border:none; padding:9px 14px; border-radius:10px; font-weight:bold; }
+.req { background:#0f0f1a; border:1px solid #262a4a; border-radius:14px; padding:12px; margin-bottom:10px; font-size:14px; }
+.req small { color:#9aa0b5; display:block; }
+.copy { background:#262a4a; color:white; border:none; padding:3px 10px; border-radius:20px; font-size:11px; }
+.gameRow { display:flex; justify-content:space-between; align-items:center; background:#0f0f1a; border:1px solid #262a4a; padding:12px; border-radius:12px; margin-bottom:8px; }
+.dots { background:#262a4a; color:white; border:none; width:32px; height:32px; border-radius:50%; font-size:18px; }
+.menu { display:none; position:absolute; left:0; top:38px; background:#1e1e30; border:1px solid #262a4a; border-radius:12px; padding:6px; width:110px; z-index:10; }
+.menu button { width:100%; background:none; border:none; color:white; padding:9px; text-align:right; font-weight:bold; }
+.player { display:flex; justify-content:space-between; align-items:center; background:#0f0f1a; border:1px solid #262a4a; padding:10px; border-radius:12px; margin-bottom:8px; font-size:13px; }
+.btn2 { background:#ff4444; color:white; border:none; padding:8px 14px; border-radius:10px; font-weight:bold; }
+#login { max-width:420px; margin:60px auto; text-align:center; background:#151522; padding:24px; border-radius:20px; border:1px solid #262a4a; }
+#adminContent { display:none; }
+</style>
+</head>
+<body>
+<div id="login">
+<h2>🛠 دخول الأدمن</h2>
+<input type="password" id="pass" placeholder="الباسورد">
+<button class="btn" onclick="checkPass()">دخول</button>
+</div>
+
+<div class="box" id="adminContent">
+<h2>🛠 لوحة الأدمن</h2>
+
+<div class="card">
+<h3>📢 رسالة لكل اللاعيبة</h3>
+<textarea id="broadcastMsg" placeholder="اكتب الرسالة اللي هتظهر لكل اللي في الموقع..."></textarea>
+<button class="btn" onclick="sendBroadcast()">إرسال للكل 📢</button>
+</div>
+
+<div class="card">
+<h3>💰 أرقام الإيداع</h3>
+<label>فودافون كاش</label><input id="n1" placeholder="0100xxxxxxx">
+<label>أورانج كاش</label><input id="n2" placeholder="012xxxxxxxx">
+<label>اتصالات كاش</label><input id="n3" placeholder="011xxxxxxxx">
+<label>انستا باي</label><input id="n4" placeholder="0100xxxxxxx">
+<button class="btn" onclick="saveNumbers()">حفظ الأرقام</button>
+</div>
+
+<div class="card">
+<h3>💸 شحن يدوي - إيداع</h3>
+<div class="row"><input id="depVal" placeholder="القيمة"><input id="depId" placeholder="ID اللاعب"></div>
+<button class="btn" onclick="manualDeposit()">شحن الرصيد ⚡</button>
+<h3 style="margin-top:18px;">📤 سحب يدوي</h3>
+<div class="row"><input id="withVal" placeholder="القيمة"><input id="withId" placeholder="ID اللاعب"></div>
+<button class="btn" style="background:#ff4444; color:white;" onclick="manualWithdraw()">سحب الرصيد ➖</button>
+</div>
+
+<div class="card">
+<h3>📥 طلبات الإيداع</h3>
+<div id="depList"></div>
+</div>
+
+<div class="card">
+<h3>📤 طلبات السحب</h3>
+<div id="withList"></div>
+</div>
+
+<div class="card">
+<h3>💬 الدعم</h3>
+<div id="supportList"></div>
+<input id="supportReply" placeholder="اكتب ردك..." style="margin-top:8px;">
+<button class="btn" onclick="alert('اختار رسالة الأول من اللي فوق')">إرسال الرد</button>
+</div>
+
+<div class="card">
+<h3>🎮 إضافة لعبة</h3>
+<label>اسم اللعبة</label><input id="gameName" placeholder="مثال: لعبة الحظ">
+<label>سعر اللعبة - بكام نقطة</label><input id="gamePrice" type="number" placeholder="مثال: 10">
+<label>كود اللعبة</label><textarea id="gameCode" placeholder="حط كود اللعبة هنا..."></textarea>
+<button class="btn" onclick="addGame()">+ إضافة اللعبة وتشغيلها</button>
+</div>
+
+<div class="card">
+<h3>🎮 كل الألعاب اللي ضفتها</h3>
+<div id="gamesList"></div>
+<div id="editBox" style="display:none; background:#0f0f1a; border:1px solid #ffcc00; border-radius:14px; padding:14px; margin-top:12px;">
+<b style="color:#ffcc00;" id="editTitle">تحديث لعبة</b>
+<label>كود اللعبة - عدل فيه</label>
+<textarea id="editCode" style="height:120px;"></textarea>
+<button class="btn" onclick="saveEdit()">حفظ التحديث ✅</button>
+</div>
+</div>
+
+<div class="card">
+<h3>🚫 الحظر - كل الحسابات</h3>
+<div id="usersList"></div>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase.js"></script>
+<script>
+function checkPass(){
+  if(document.getElementById('pass').value==='mohamed01098593257'){
+    document.getElementById('login').style.display='none';
+    document.getElementById('adminContent').style.display='block';
+    loadAll();
+  } else alert('الباسورد غلط');
+}
+async function sendBroadcast(){
+  let m=document.getElementById('broadcastMsg').value;
+  if(!m) return;
+  await db.collection('broadcast').add({message:m,time:Date.now()});
+  alert('تم إرسال الرسالة لكل اللاعيبة');
+}
+async function saveNumbers(){
+  await db.collection('settings').doc('numbers').set({
+    'فودافون كاش':document.getElementById('n1').value,
+    'أورانج كاش':document.getElementById('n2').value,
+    'اتصالات كاش':document.getElementById('n3').value,
+    'انستا باي':document.getElementById('n4').value
+  });
+  alert('تم حفظ الأرقام');
+}
+async function manualDeposit(){
+  let v=Number(document.getElementById('depVal').value);
+  let id=document.getElementById('depId').value;
+  let ref=db.collection('users').doc(id);
+  let d=await ref.get(); if(!d.exists) return alert('ID مش موجود');
+  await ref.update({balance: d.data().balance + v});
+  alert('تم شحن '+v+' للاعب '+id);
+}
+async function manualWithdraw(){
+  let v=Number(document.getElementById('withVal').value);
+  let id=document.getElementById('withId').value;
+  let ref=db.collection('users').doc(id);
+  let d=await ref.get(); if(!d.exists) return alert('ID مش موجود');
+  await ref.update({balance: d.data().balance - v});
+  alert('تم سحب '+v+' من اللاعب '+id);
+}
+function loadAll(){
+  db.collection('deposits').where('status','==','pending').onSnapshot(snap=>{
+    let h='';
+    snap.forEach(doc=>{ let d=doc.data(); h+=`<div class="req"><b>ID: ${d.userId} <button class="copy" onclick="navigator.clipboard.writeText('${d.userId}')">نسخ</button></b><small>المبلغ: ${d.amount} - ${d.method}</small><small>من رقم: ${d.fromNumber}</small><small>📷 ${d.image||'مفيش صورة'}</small><br><button class="acc" onclick="acceptDep('${doc.id}','${d.userId}',${d.amount})">قبول ✅</button> <button class="rej" onclick="rejectDep('${doc.id}')">رفض ❌</button></div>`; });
+    document.getElementById('depList').innerHTML=h||'مفيش طلبات';
+  });
+  db.collection('withdraws').where('status','==','pending').onSnapshot(snap=>{
+    let h='';
+    snap.forEach(doc=>{ let d=doc.data(); h+=`<div class="req"><b>ID: ${d.userId} <button class="copy" onclick="navigator.clipboard.writeText('${d.userId}')">نسخ</button></b><small>قيمة السحب: ${d.amount} - ${d.method}</small><small>رقم السحب: ${d.toNumber}</small><br><button class="acc" onclick="acceptWith('${doc.id}','${d.userId}',${d.amount})">تم التحويل ✅</button> <button class="rej" onclick="rejectWith('${doc.id}')">رفض ❌</button></div>`; });
+    document.getElementById('withList').innerHTML=h||'مفيش طلبات';
+  });
+  db.collection('support').onSnapshot(snap=>{
+    let h='';
+    snap.forEach(doc=>{ let d=doc.data(); h+=`<div class="req"><b>ID: ${d.userId}</b><small>${d.message}</small></div>`; });
+    document.getElementById('supportList').innerHTML=h||'مفيش رسايل';
+  });
+  db.collection('games').onSnapshot(snap=>{
+    let h='';
+    snap.forEach(doc=>{ let g=doc.data(); h+=`<div class="gameRow"><div><b>${g.name}</b><br><small>${g.price||0} نقطة</small></div><div style="position:relative;"><button class="dots" onclick="toggleMenu('${doc.id}')">⋮</button><div class="menu" id="menu-${doc.id}"><button onclick="editGame('${doc.id}')">تحديث ✏️</button><button onclick="deleteGame('${doc.id}')" style="color:#ff4444;">حذف 🗑️</button></div></div></div>`; });
+    document.getElementById('gamesList').innerHTML=h||'لسه مفيش ألعاب';
+  });
+  db.collection('users').onSnapshot(snap=>{
+    let h='';
+    snap.forEach(doc=>{ let u=doc.data(); h+=`<div class="player"><span><b>ID: ${doc.id}</b> - ${u.name}<br><small>${u.phone} - رصيد: ${u.balance}</small></span><button class="btn2" onclick="banUser('${doc.id}')">${u.banned?'محظور':'حظر'}</button></div>`; });
+    document.getElementById('usersList').innerHTML=h||'مفيش لاعيبة';
+  });
+}
+async function acceptDep(id,userId,amount){
+  let ref=db.collection('users').doc(userId); let d=await ref.get();
+  await ref.update({balance: d.data().balance + amount});
+  await db.collection('deposits').doc(id).update({status:'accepted'});
+  alert('تم قبول الإيداع وشحن الرصيد');
+}
+async function rejectDep(id){ await db.collection('deposits').doc(id).update({status:'rejected'}); }
+async function acceptWith(id,userId,amount){
+  let ref=db.collection('users').doc(userId); let d=await ref.get();
+  await ref.update({balance: d.data().balance - amount});
+  await db.collection('withdraws').doc(id).update({status:'accepted'});
+  alert('تم خصم الرصيد، حول الفلوس للاعب');
+}
+async function rejectWith(id){ await db.collection('withdraws').doc(id).update({status:'rejected'}); }
+async function addGame(){
+  let name=document.getElementById('gameName').value;
+  let price=Number(document.getElementById('gamePrice').value);
+  let code=document.getElementById('gameCode').value;
+  if(!name) return alert('اكتب اسم اللعبة');
+  await db.collection('games').add({name,price,code,time:Date.now()});
+  alert('تم إضافة اللعبة');
+}
+let editId=null;
+function toggleMenu(id){ document.querySelectorAll('.menu').forEach(m=>m.style.display='none'); let m=document.getElementById('menu-'+id); m.style.display='block'; }
+async function editGame(id){
+  editId=id;
+  let d=await db.collection('games').doc(id).get();
+  document.getElementById('editBox').style.display='block';
+  document.getElementById('editTitle').innerText='تحديث '+d.data().name;
+  document.getElementById('editCode').value=d.data().code||'';
+}
+async function saveEdit(){
+  await db.collection('games').doc(editId).update({code: document.getElementById('editCode').value});
+  alert('تم حفظ التحديث');
+  document.getElementById('editBox').style.display='none';
+}
+async function deleteGame(id){ if(confirm('متأكد عايز تمسح اللعبة؟')) await db.collection('games').doc(id).delete(); }
+async function banUser(id){ await db.collection('users').doc(id).update({banned:true}); alert('تم حظر اللاعب'); }
+</script>
+</body>
+</html>
