@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EGBT - الألعاب</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:sans-serif; }
+body { background:#0a0a12; color:white; padding:14px; }
+.top { display:flex; justify-content:space-between; align-items:center; background:#151522; padding:12px; border-radius:16px; border:1px solid #262a4a; }
+.btn { padding:9px 12px; border-radius:10px; border:none; font-weight:bold; }
+.dep { background:#ffcc00; } .with { background:#262a4a; color:white; } .sup { background:#25D366; color:white; }
+.left b { color:#ffcc00; } .left small { color:#9aa0b5; display:block; font-size:11px; }
+.games { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.game { background:#151522; border:1px solid #262a4a; border-radius:16px; padding:20px 10px; text-align:center; }
+.chat { display:none; position:fixed; bottom:0; left:0; right:0; background:#151522; padding:12px; }
+.chat input { width:calc(100% - 70px); padding:12px; border-radius:12px; border:1px solid #262a4a; background:#0f0f1a; color:white; }
+.chat button { width:60px; padding:12px; border:none; border-radius:12px; background:#25D366; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="top">
+<div>
+<a href="deposit.html"><button class="btn dep">+ إيداع</button></a>
+<a href="withdraw.html"><button class="btn with">سحب</button></a>
+<button class="btn sup" onclick="document.getElementById('chat').style.display='block'">دعم</button>
+</div>
+<div class="left"><b id="balance">💰 رصيدك: 0 نقطة</b><small id="myIdText">ID: ...</small></div>
+</div>
+<div id="broadcast" style="display:none; background:#181a2e; border:1px dashed #ffcc00; border-radius:14px; padding:12px; margin-top:12px; text-align:center;"></div>
+<h2 style="margin:16px 0 10px;">🎮 اختار لعبة</h2>
+<div class="games" id="gamesList"></div>
+<div class="chat" id="chat">
+<input id="supportMsg" placeholder="اكتب مشكلتك...">
+<button onclick="sendSupport()">إرسال</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="firebase.js"></script>
+<script>
+let myId=localStorage.getItem('myId');
+if(!myId) location.href='index.html';
+document.getElementById('myIdText').innerText='ID: '+myId;
+db.collection('users').doc(myId).onSnapshot(doc=>{ if(doc.exists) document.getElementById('balance').innerText='💰 رصيدك: '+doc.data().balance+' نقطة'; });
+db.collection('games').onSnapshot(snap=>{
+  let html='';
+  snap.forEach(d=>{ let g=d.data(); html+=`<div class="game" onclick="playGame('${d.id}')"><b>${g.name}</b><br><small>${g.price||0} نقطة</small></div>`; });
+  document.getElementById('gamesList').innerHTML=html||'<div class="game">لسه مفيش ألعاب</div>';
+});
+db.collection('broadcast').orderBy('time','desc').limit(1).onSnapshot(snap=>{ snap.forEach(d=>{ let b=document.getElementById('broadcast'); b.style.display='block'; b.innerText='📢 '+d.data().message; }); });
+function playGame(id){ localStorage.setItem('playGame',id); alert('هتفتح اللعبة - الكود هيشتغل هنا'); }
+async function sendSupport(){
+  let msg=document.getElementById('supportMsg').value;
+  if(!msg) return;
+  await db.collection('support').add({userId:myId,message:msg,time:Date.now()});
+  alert('تم إرسال رسالتك للأدمن');
+  document.getElementById('chat').style.display='none';
+}
+</script>
+</body>
+</html>
